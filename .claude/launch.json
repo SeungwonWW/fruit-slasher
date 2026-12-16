@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "prototype", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "prototype", "run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 },
+    { "name": "dist-static", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "4180", "--directory", "prototype"], "port": 4180 }
+  ]
+}

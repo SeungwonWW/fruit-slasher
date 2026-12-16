@@ -1,0 +1,101 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', 'Malgun Gothic', sans-serif; color: #fff; user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+#fx2d { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#popups { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+#flash.on { animation: flash 0.45s ease-out; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
+.hidden { display: none !important; }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 22px; pointer-events: none; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#score { font-size: 46px; font-weight: 900; color: #ffe066; line-height: 1; }
+#best { font-size: 14px; opacity: .8; margin-top: 4px; }
+.hud-center { text-align: center; }
+#wave { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+#bossbar { margin-top: 6px; width: 320px; }
+#bossbar .label { font-size: 12px; font-weight: 800; color: #ff8080; letter-spacing: 3px; }
+#bossbar .bar { height: 12px; background: rgba(0,0,0,.5); border: 2px solid #ff6060; border-radius: 6px; overflow: hidden; }
+#bossfill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3030, #ff9a40); transition: width .2s; }
+.hud-right { text-align: right; }
+#lives { font-size: 34px; font-weight: 900; letter-spacing: 4px; }
+#lives .x { color: rgba(255,255,255,.35); }
+#lives .x.lost { color: #ff3b3b; }
+#timer { font-size: 30px; font-weight: 800; }
+#timer.warn { color: #ff6b6b; }
+
+#banner { position: fixed; top: 32%; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 900; letter-spacing: 4px; pointer-events: none; opacity: 0; text-shadow: 0 4px 16px rgba(0,0,0,.7); }
+#banner.show { animation: banner 1.8s ease-out forwards; }
+@keyframes banner { 0% { opacity: 0; transform: scale(1.6); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+
+#weaponbar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+#weaponbar button { background: rgba(10,14,24,.72); border: 2px solid rgba(255,255,255,.18); color: #fff; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 700; min-width: 92px; font-family: inherit; }
+#weaponbar button small { display: block; font-size: 11px; font-weight: 400; opacity: .7; margin-top: 2px; }
+#weaponbar button .k { display: inline-block; background: rgba(255,255,255,.18); border-radius: 4px; padding: 0 5px; margin-right: 5px; font-size: 12px; }
+#weaponbar button.active { border-color: var(--c, #ffe066); box-shadow: 0 0 14px var(--c, #ffe066); }
+
+.overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.75)); z-index: 4; text-align: center; padding-bottom: 80px; }
+.overlay h1 { font-size: 64px; font-weight: 900; letter-spacing: 3px; color: #ffe066; text-shadow: 0 6px 0 #c2410c, 0 10px 24px rgba(0,0,0,.6); }
+.overlay h1 span { color: #7ee0ff; text-shadow: 0 6px 0 #1d4ed8, 0 10px 24px rgba(0,0,0,.6); }
+.overlay h2 { font-size: 52px; font-weight: 900; color: #ffe066; }
+.sub { font-size: 18px; opacity: .9; }
+.modes, .row { display: flex; gap: 14px; }
+.overlay button { background: linear-gradient(#ffb340, #f0750f); border: none; color: #fff; font-size: 24px; font-weight: 900; padding: 14px 26px; border-radius: 14px; cursor: pointer; box-shadow: 0 5px 0 #9a3c06; font-family: inherit; min-width: 180px; }
+.overlay button small { display: block; font-size: 12px; font-weight: 500; margin-top: 4px; opacity: .95; }
+.overlay button:hover { filter: brightness(1.1); }
+.overlay button.qbtn { background: rgba(255,255,255,.14); box-shadow: none; border: 1px solid rgba(255,255,255,.45); font-size: 15px; font-weight: 700; padding: 8px 18px; min-width: 0; border-radius: 10px; }
+.overlay button.qbtn:active { transform: none; }
+.overlay button:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a3c06; }
+.help { font-size: 14px; opacity: .85; line-height: 1.7; max-width: 720px; }
+#go-reason { font-size: 20px; opacity: .85; }
+#go-score { font-size: 40px; font-weight: 900; }
+#go-best { font-size: 16px; opacity: .8; }
+
+.popup { position: absolute; transform: translate(-50%, -50%); font-weight: 900; white-space: nowrap; animation: pop 0.95s ease-out forwards; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 12px rgba(0,0,0,.4); }
+.popup.score { font-size: 20px; color: #fff; }
+.popup.combo { font-size: 34px; color: #ffe066; }
+.popup.crit { font-size: 28px; color: #ff5ab4; }
+.popup.counter { font-size: 28px; color: #7ee0ff; }
+.popup.miss { font-size: 44px; color: #ff3b3b; }
+.popup.bad { font-size: 32px; color: #ff6b3b; }
+@keyframes pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 30% { transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1); } }
+
+/* ---- v0.5 무기 개편: 무기 바 게이지, 조준점, 활시위 선 */
+#weaponbar { gap: 6px; max-width: 98vw; }
+#weaponbar button { min-width: 78px; padding: 6px 10px; font-size: 14px; }
+#weaponbar button small { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#weaponbar .gauge { display: block; min-height: 4px; margin-top: 3px; }
+#weaponbar .gauge .dots { display: block; font-style: normal; font-size: 10px; letter-spacing: 1px; color: var(--c, #ffe066); line-height: 1; }
+#weaponbar .gauge .bar { display: block; height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+#weaponbar .gauge .bar b { display: block; height: 100%; background: var(--c, #ffe066); }
+#weaponbar button.new { animation: newWeapon 0.5s ease-in-out 8 alternate; }
+@keyframes newWeapon { from { box-shadow: 0 0 0 rgba(255,224,102,0); } to { box-shadow: 0 0 22px rgba(255,224,102,1); transform: translateY(-4px); } }
+
+#game.aiming { cursor: none; }
+#crosshair { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
+/* 밝은 배경(하늘·유리 건물·보도블록)에서도 보이도록 형광 초록 + 검은 테두리 */
+#crosshair .dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #3dff5a; box-shadow: 0 0 0 1.5px #000; }
+#crosshair .ring { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+  border: 3px solid #3dff5a; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; }
+#crosshair.reloading .ring { border: none;
+  background: conic-gradient(#ffe066 calc(var(--p) * 360deg), rgba(255,255,255,.2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px); mask: radial-gradient(circle, transparent 12px, #000 13px); }
+
+/* ---- 보급 상자 + 무기 카드 (spec §8) */
+#supply { position: fixed; left: 50%; top: 13%; transform: translateX(-50%); pointer-events: none; z-index: 7; display: none; text-align: center; }
+#supply.show { display: block; }
+#supply .crate { width: 54px; height: 54px; margin: 0 auto; border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #8a5a2b 0 9px, #a06a35 9px 18px); border: 3px solid #4a2c16;
+  box-shadow: 0 0 18px var(--rc); animation: crateDrop 0.4s cubic-bezier(.5,0,.9,.5) both, crateOpen 0.2s 0.4s both; }
+#supply .card { margin-top: -20px; min-width: 230px; padding: 12px 18px; border-radius: 12px; background: rgba(10,14,24,.88);
+  border: 2px solid var(--rc); box-shadow: 0 0 26px var(--rc); color: #fff; opacity: 0; animation: cardIn 0.25s 0.4s both; }
+#supply .tag { font-size: 13px; color: #ffe066; font-weight: 700; }
+#supply .name { font-size: 26px; font-weight: 800; margin: 2px 0; }
+#supply .rarity { color: var(--rc); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+#supply .pro { color: #9ff0a8; font-size: 13px; }
+#supply .con { color: #ffaaaa; font-size: 13px; }
+#supply .key { margin-top: 6px; font-size: 12px; opacity: .8; }
+@keyframes crateDrop { from { transform: translateY(-160px); } to { transform: translateY(0); } }
+@keyframes crateOpen { to { transform: scale(1.3); opacity: 0; } }
+@keyframes cardIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
