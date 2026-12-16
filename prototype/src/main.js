@@ -205,6 +205,7 @@ $('diff-back').addEventListener('click', () => {
 $('go-retry').addEventListener('click', () => startGame(G.mode.id));
 $('go-menu').addEventListener('click', showMenu);
 $('resume').addEventListener('click', () => setPaused(false));
+$('pausebtn').addEventListener('click', () => setPaused(true));
 $('pause-menu').addEventListener('click', () => { setPaused(false); G.running = false; showMenu(); });
 
 function banner(text, color = '#fff') {
@@ -687,6 +688,10 @@ window.addEventListener('keydown', (e) => {
 function resize() {
   gfx.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
+  // 세로 화면(모바일): 가로 시야가 너무 좁아 과일이 화면 밖으로 나가므로 세로 fov 를 키워 가로 시야를 확보 (최대 100°)
+  camera.fov = camera.aspect < 1.2
+    ? Math.min(100, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(35)) / camera.aspect)))
+    : 65;
   camera.updateProjectionMatrix();
   rig.resize(camera.aspect);
   fx.resize();

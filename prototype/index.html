@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Fruit Slasher 3D</title>
   <meta name="description" content="LG 로봇들이 던지는 과일을 베는 1인칭 3D 게임" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
@@ -29,6 +29,7 @@
     <div class="hud-right">
       <div id="lives"></div>
       <div id="timer"></div>
+      <button id="pausebtn" aria-label="일시정지">❚❚</button>
     </div>
   </div>
 
@@ -58,7 +59,7 @@
       <button data-diff="medium">중간<small>보통 속도 · 사정거리 김</small></button>
       <button data-diff="hard">높음<small>기본 · 빠르고 사정거리 짧음</small></button>
     </div>
-    <button id="diff-back" class="qbtn">뒤로</button>
+    <button id="diff-back" class="subbtn">뒤로</button>
   </div>
 
   <div id="gameover" class="overlay hidden">
