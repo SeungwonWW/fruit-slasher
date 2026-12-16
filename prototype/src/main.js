@@ -10,6 +10,7 @@ import {
 import { Monster } from './monsters.js';
 import { WeaponRig, loadWeaponModels } from './weapons.js';
 import { Graphics, createSkyEnvironment } from './graphics.js';
+import { DIFFICULTY, loadDifficulty, saveDifficulty, nextDifficulty } from './difficulty.js';
 import { QUALITY, loadQuality, saveQuality, nextQuality } from './quality.js';
 import { loadRobotModels } from './robots/index.js';
 import { Effects } from './effects.js';
@@ -61,6 +62,7 @@ const rig = new WeaponRig(envTex);
 // 화질: 그림자·후처리 (src/quality.js 프리셋, src/graphics.js 적용)
 const gfx = new Graphics({ renderer, scene, camera, overlay: rig, sun: world.sun });
 let qualityId = loadQuality(window.localStorage);
+let difficultyId = loadDifficulty(window.localStorage);
 const shots = createShots(scene);
 prepareFruitAssets();
 loadFruitModels().then(n => { if (n) console.info(`[fruits] GLB ${n}개 적용`); });
@@ -140,7 +142,7 @@ function setWeapon(w) {
   G.weapon = w;
   P.rigHold = P.down;
   rig.setWeapon(w);
-  world.setReach(w.reach ?? 0);
+  world.setReach(weaponReach(w));
   canvas.classList.toggle('aiming', behaviorOf(w.id).cursor === 'crosshair');
   [...weaponbar.children].forEach(b => b.classList.toggle('active', b.dataset.id === w.id));
 }
@@ -183,7 +185,23 @@ function resetArsenal() {
   setWeapon(G.weapon);
 }
 
-document.querySelectorAll('#menu [data-mode]').forEach(b => b.addEventListener('click', () => startGame(b.dataset.mode)));
+// START → 난이도 선택 화면 → 선택하면 게임 시작
+let pendingMode = 'classic';
+document.querySelectorAll('#menu [data-mode]').forEach(b => b.addEventListener('click', () => {
+  pendingMode = b.dataset.mode;
+  $('menu').classList.add('hidden');
+  $('difficulty').classList.remove('hidden');
+}));
+document.querySelectorAll('#difficulty [data-diff]').forEach(b => b.addEventListener('click', () => {
+  saveDifficulty(window.localStorage, b.dataset.diff);
+  applyDifficulty(b.dataset.diff);
+  $('difficulty').classList.add('hidden');
+  startGame(pendingMode);
+}));
+$('diff-back').addEventListener('click', () => {
+  $('difficulty').classList.add('hidden');
+  $('menu').classList.remove('hidden');
+});
 $('go-retry').addEventListener('click', () => startGame(G.mode.id));
 $('go-menu').addEventListener('click', showMenu);
 $('resume').addEventListener('click', () => setPaused(false));
@@ -245,6 +263,7 @@ function showMenu() {
   clearEntities();
   spawnLineup(1, true);
   $('menu').classList.remove('hidden');
+  $('difficulty').classList.add('hidden');
   $('gameover').classList.add('hidden');
   $('hud').classList.add('hidden');
 }
@@ -361,7 +380,7 @@ function launch(items, m, pattern) {
     if (items.length > 1) tx = (i - (items.length - 1) / 2) * 0.95 + rnd(-0.15, 0.15);
     // 조준점: 눈높이 근처. 이 점을 시각 T 에 통과하도록 초기 속도를 역산 (순수 탄도)
     const aim = new THREE.Vector3(tx, rnd(1.35, 1.95), CONFIG.aimZ + rnd(-0.4, 0.4));
-    const T = pat.flight * G.wp.speed * rnd(0.94, 1.06) * (m.def.boss ? 0.92 : 1);
+    const T = pat.flight * DIFFICULTY[difficultyId].flight * G.wp.speed * rnd(0.94, 1.06) * (m.def.boss ? 0.92 : 1);
     pr.vel.set(
       (aim.x - p0.x) / T,
       (aim.y - p0.y + 0.5 * g * T * T) / T,
@@ -376,7 +395,8 @@ function launch(items, m, pattern) {
 }
 
 // 사정거리 판정 (베기 판정·조준 링·그림자가 모두 같은 함수를 쓴다)
-function sliceFarZ() { return CONFIG.sliceFar - (G.weapon.reach ?? 0); }
+function weaponReach(w) { return (w.reach ?? 0) + DIFFICULTY[difficultyId].reachBonus; }
+function sliceFarZ() { return CONFIG.sliceFar - weaponReach(G.weapon); }
 function inRange(z) { return z <= CONFIG.sliceNear && z >= sliceFarZ(); }
 
 // 순수 탄도: x,z 등속 + y 일정 중력. 놓치면 그대로 플레이어 옆/뒤로 지나감
@@ -689,6 +709,12 @@ for (const b of document.querySelectorAll('.qbtn')) {
   });
 }
 applyQuality(qualityId);
+
+// 난이도 적용 (선택 화면에서 호출, 다음 실행에도 기억)
+function applyDifficulty(id) {
+  difficultyId = id;
+  if (G.weapon) world.setReach(weaponReach(G.weapon));
+}
 
 // ---------------------------------------------------------------- 루프
 function updateGame(dt) {
